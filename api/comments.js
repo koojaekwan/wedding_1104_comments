@@ -30,13 +30,41 @@ var PAGE_MAX = 50;
 
 /* Supabase 클라이언트 생성.
    환경변수는 Vercel 대시보드(Settings → Environment Variables)에 등록합니다.
-   로컬에서는 `vercel dev` 실행 시 .env.local 파일에서 읽어 옵니다. */
+   로컬에서는 `vercel dev` 실행 시 .env.local 파일에서 읽어 옵니다.
+
+   Supabase↔Vercel 공식 연동(Marketplace)은 환경변수 이름이 조금 다를 수 있어
+   아래 후보 이름들을 순서대로 확인합니다.
+     URL: SUPABASE_URL → NEXT_PUBLIC_SUPABASE_URL
+     키:  SUPABASE_SERVICE_ROLE_KEY → SUPABASE_SECRET_KEY → SUPABASE_SERVICE_KEY
+   어느 이름을 쓰든 값은 서버 환경변수에서만 읽으며, 코드에 하드코딩하지 않습니다. */
+function pickEnv(names) {
+  for (var i = 0; i < names.length; i++) {
+    var value = process.env[names[i]];
+    if (typeof value === 'string' && value.trim() !== '') {
+      return value.trim();
+    }
+  }
+  return '';
+}
+
+function getSupabaseConfig() {
+  return {
+    url: pickEnv(['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL']),
+    serviceRoleKey: pickEnv([
+      'SUPABASE_SERVICE_ROLE_KEY',
+      'SUPABASE_SECRET_KEY',
+      'SUPABASE_SERVICE_KEY'
+    ])
+  };
+}
+
 function getSupabase() {
-  var url = process.env.SUPABASE_URL;
-  var serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  var config = getSupabaseConfig();
+  var url = config.url;
+  var serviceRoleKey = config.serviceRoleKey;
 
   if (!url || !serviceRoleKey) {
-    return null; // 호출한 쪽에서 503 으로 응답한다
+    return null; // 호출한 쪽에서 503 으로 응답한다 (누락 이름은 핸들러에서 표시)
   }
 
   return createClient(url, serviceRoleKey, {
@@ -261,8 +289,13 @@ async function handleDelete(supabase, req, res) {
 module.exports = async function handler(req, res) {
   var supabase = getSupabase();
   if (!supabase) {
+    /* 이름만 알려 주고 값은 절대 노출하지 않는다 (진단용) */
+    var config = getSupabaseConfig();
+    var missing = [];
+    if (!config.url) { missing.push('SUPABASE_URL'); }
+    if (!config.serviceRoleKey) { missing.push('SUPABASE_SERVICE_ROLE_KEY'); }
     return sendJson(res, 503, {
-      error: '축하 댓글 기능이 아직 준비 중입니다. (서버에 SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 환경변수가 설정되지 않았습니다)'
+      error: '축하 댓글 기능이 아직 준비 중입니다. (서버 환경변수 누락: ' + missing.join(', ') + ')'
     });
   }
 
