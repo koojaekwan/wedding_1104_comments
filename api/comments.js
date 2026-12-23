@@ -58,9 +58,15 @@ function getSupabaseConfig() {
   };
 }
 
+/* 복사 과정에서 끝의 / 나 /rest/v1 이 붙는 실수를 흡수한다.
+   올바른 값: https://<프로젝트 ref>.supabase.co */
+function normalizeSupabaseUrl(url) {
+  return url.replace(/\/+$/, '').replace(/\/rest\/v1$/, '').replace(/\/+$/, '');
+}
+
 function getSupabase() {
   var config = getSupabaseConfig();
-  var url = config.url;
+  var url = normalizeSupabaseUrl(config.url);
   var serviceRoleKey = config.serviceRoleKey;
 
   if (!url || !serviceRoleKey) {
@@ -284,6 +290,31 @@ async function handleDelete(supabase, req, res) {
 }
 
 /* --------------------------------------------------------------------------
+   DB 오류를 원인별로 분류해, 화면에 행동 가능한 안내를 보여 준다.
+   상세 오류(코드/메시지)는 서버 로그에만 남기고, 키·URL 값은 노출하지 않는다.
+   ------------------------------------------------------------------------ */
+function describeServerError(error) {
+  var code = error && error.code ? String(error.code) : '';
+  var message = error && error.message ? String(error.message) : '';
+  var cause = error && error.cause && error.cause.message ? String(error.cause.message) : '';
+  var text = code + ' ' + message + ' ' + cause;
+
+  if (code === 'PGRST205' || /schema cache|Could not find the table/i.test(text)) {
+    return 'DB에 guestbook_comments 테이블이 없습니다. 연결된 Supabase 프로젝트의 SQL Editor에서 supabase/schema.sql 을 실행해 주세요.';
+  }
+  if (code === 'PGRST301' || /Invalid authentication|No API key|invalid api key/i.test(text)) {
+    return 'Supabase 키가 올바르지 않습니다. SUPABASE_SERVICE_ROLE_KEY(또는 secret 키) 값을 확인해 주세요.';
+  }
+  if (/row-level security/i.test(text)) {
+    return 'DB 권한 오류입니다. service_role/secret 키가 아니라 anon 키가 들어갔는지 확인해 주세요.';
+  }
+  if (/fetch failed|ENOTFOUND|getaddrinfo/i.test(text)) {
+    return 'Supabase 서버에 연결할 수 없습니다. SUPABASE_URL 값을 확인해 주세요.';
+  }
+  return '댓글을 처리하는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+}
+
+/* --------------------------------------------------------------------------
    진입점 (Vercel이 /api/comments 요청마다 이 함수를 실행)
    ------------------------------------------------------------------------ */
 module.exports = async function handler(req, res) {
@@ -307,8 +338,13 @@ module.exports = async function handler(req, res) {
     res.setHeader('Allow', 'GET, POST, DELETE');
     return sendJson(res, 405, { error: '지원하지 않는 요청 방식입니다.' });
   } catch (error) {
-    /* 상세 오류는 서버 로그에만 남기고, 클라이언트에는 일반 메시지만 보낸다 */
-    console.error('[api/comments]', error && error.message ? error.message : error);
-    return sendJson(res, 500, { error: '댓글을 처리하는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.' });
+    /* 상세 오류는 서버 로그에만 남기고, 클라이언트에는 원인별 안내만 보낸다.
+       Vercel 대시보드 → Logs 에서 [api/comments] 줄을 보면 정확한 코드/메시지를 볼 수 있다. */
+    console.error(
+      '[api/comments]',
+      error && error.code ? error.code : '',
+      error && error.message ? error.message : error
+    );
+    return sendJson(res, 500, { error: describeServerError(error) });
   }
 };

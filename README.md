@@ -173,7 +173,9 @@ wedding_1104_comments/
 | 증상 | 확인 사항 |
 | --- | --- |
 | 댓글 영역에 "아직 준비 중입니다" 표시 | 서버 환경변수(`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`)가 Vercel에 등록됐는지, 로컬이면 `.env.local` + `vercel dev`인지 확인 |
-| 댓글을 남기면 500 오류 | `supabase/schema.sql`을 SQL Editor에서 실행했는지, service_role 키가 올바른지 확인 (Vercel 함수 로그에서 오류 메시지 확인 가능) |
+| "테이블이 없습니다" 500 오류 | 연결된 Supabase 프로젝트(연동으로 새로 만든 프로젝트일 수 있음)의 SQL Editor에서 `supabase/schema.sql`을 실행했는지 확인. Table Editor에 `guestbook_comments`가 보여야 합니다 |
+| "키가 올바르지 않습니다" 500 오류 | `SUPABASE_SERVICE_ROLE_KEY`(또는 secret 키) 값이 그 프로젝트의 키인지 확인. URL의 프로젝트와 키의 프로젝트가 같아야 합니다 |
+| 일반 500 오류 | Vercel 대시보드 → Logs에서 `[api/comments]` 줄의 오류 코드/메시지 확인 (키 값은 공유하지 마세요) |
 | 로컬에서 댓글만 안 됨 | `python http.server`로는 `/api`가 없으므로 정상입니다. `npx vercel dev`로 실행하세요 |
 | 지도가 안 뜸 | 네이버 지도 API 콘솔의 허용 도메인(Referer)에 새 Vercel 도메인 추가 |
 | 카카오톡 미리보기 이미지가 없음 | `og:image`/`og:url`이 실제 배포 주소(절대 경로)인지, 배포 후 재배포했는지 확인 |
