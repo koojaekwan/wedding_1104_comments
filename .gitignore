@@ -1,0 +1,16 @@
+# 환경변수 — 비밀 키가 들어 있으므로 절대 커밋하지 않음
+.env
+.env.*
+!.env.example
+
+# Node.js (Vercel 함수 의존성)
+node_modules/
+
+# Vercel 로컬 설정
+.vercel/
+
+# 운영체제 / 편집기
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

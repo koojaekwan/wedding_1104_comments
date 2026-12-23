@@ -1,0 +1,10 @@
+{
+  "name": "wedding_1104_comments",
+  "version": "1.0.0",
+  "private": true,
+  "description": "구재관 ♥ 이채희 모바일 청첩장 + 하객 축하 댓글 (Supabase 저장, Vercel 배포)",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "ws": "^8.23.4"
+  }
+}

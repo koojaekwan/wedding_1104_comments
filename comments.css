@@ -1,0 +1,299 @@
+/* ==========================================================================
+   구재관 ♥ 이채희  |  2026.11.14
+   Guestbook — 하객 축하 댓글 스타일
+   --------------------------------------------------------------------------
+   style.css 의 디자인 토큰(--accent, --line, --r-md ...)을 그대로 재사용합니다.
+   이 파일은 index.html 에서 style.css 다음에 로드됩니다.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 섹션 & 안내 문구
+   -------------------------------------------------------------------------- */
+#guestbook-section { background-color: var(--surface); }
+
+.guestbook-intro {
+  font-family: var(--kserif);
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--ink-3);
+  line-height: 2.1;
+  margin-bottom: 26px;
+}
+
+.guestbook-status {
+  font-family: var(--kserif);
+  font-size: 12.5px;
+  color: var(--ink-3);
+  margin-bottom: 18px;
+}
+.guestbook-status[hidden] { display: none; }
+
+/* --------------------------------------------------------------------------
+   2. 작성 폼
+   -------------------------------------------------------------------------- */
+#guestbook-form {
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-1);
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.guestbook-field { margin-bottom: 16px; }
+
+.guestbook-field label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--kserif);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  letter-spacing: .02em;
+  margin-bottom: 7px;
+}
+.guestbook-field label small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-4);
+  margin-left: 6px;
+}
+
+#guestbook-count {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.guestbook-field input,
+.guestbook-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: var(--kserif);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  outline: none;
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.guestbook-field textarea { resize: vertical; min-height: 96px; }
+.guestbook-field input::placeholder,
+.guestbook-field textarea::placeholder { color: var(--ink-4); }
+.guestbook-field input:focus,
+.guestbook-field textarea:focus {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.guestbook-field input:disabled,
+.guestbook-field textarea:disabled { opacity: .55; }
+
+/* 허니팟: 사람 눈에 보이지 않게 화면 밖으로 밀어 둔다.
+   display:none 을 쓰면 봇이 "숨겨진 필드"를 건너뛰므로 일부러 이렇게 합니다. */
+.guestbook-honeypot {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.guestbook-form-status {
+  min-height: 20px;
+  font-family: var(--kserif);
+  font-size: 12.5px;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.guestbook-submit-btn {
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--kserif);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  box-shadow: var(--sh-1);
+  transition: background .22s var(--ease), transform .22s var(--ease), opacity .22s var(--ease);
+}
+.guestbook-submit-btn:hover:not(:disabled) { background: var(--accent-2); transform: translateY(-1px); }
+.guestbook-submit-btn:disabled { opacity: .55; cursor: default; }
+
+/* --------------------------------------------------------------------------
+   3. 댓글 목록
+   -------------------------------------------------------------------------- */
+.guestbook-list {
+  list-style: none;
+  text-align: left;
+}
+
+.guestbook-item {
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-1);
+  padding: 16px 18px 13px;
+  margin-bottom: 12px;
+  /* 동적으로 추가되는 댓글용 등장 애니메이션 (스크롤 reveal과 별개) */
+  animation: guestbookIn .5s var(--ease-out) both;
+}
+@keyframes guestbookIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.guestbook-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.guestbook-item-author {
+  font-family: var(--kserif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+
+.guestbook-item-date {
+  flex-shrink: 0;
+  font-family: var(--kserif);
+  font-size: 11px;
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.guestbook-item-message {
+  font-family: var(--kserif);
+  font-size: 13.5px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--ink-2);
+  /* 작성자가 입력한 줄바꿈 유지 */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.guestbook-empty {
+  font-family: var(--kserif);
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--ink-3);
+  line-height: 2;
+  padding: 10px 0 4px;
+}
+.guestbook-empty[hidden] { display: none; }
+
+/* --------------------------------------------------------------------------
+   4. 삭제 (비밀번호 확인 폼)
+   -------------------------------------------------------------------------- */
+.guestbook-delete-area { margin-top: 10px; text-align: right; }
+
+.guestbook-delete-btn {
+  font-family: var(--kserif);
+  font-size: 11.5px;
+  color: var(--ink-4);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 2px 0;
+  transition: color .2s var(--ease);
+}
+.guestbook-delete-btn:hover { color: var(--sunday); }
+
+.guestbook-delete-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.guestbook-delete-form[hidden] { display: none; }
+.guestbook-delete-btn[hidden] { display: none; }
+
+.guestbook-delete-input {
+  width: 130px;
+  padding: 7px 10px;
+  font-family: var(--kserif);
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  outline: none;
+}
+.guestbook-delete-input:focus { border-color: var(--accent-2); }
+
+.guestbook-delete-confirm,
+.guestbook-delete-cancel {
+  padding: 7px 12px;
+  border-radius: var(--r-xs);
+  font-family: var(--kserif);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: background .2s var(--ease), color .2s var(--ease);
+}
+.guestbook-delete-confirm { background: var(--accent-soft); color: var(--accent); }
+.guestbook-delete-confirm:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.guestbook-delete-confirm:disabled { opacity: .55; }
+.guestbook-delete-cancel { color: var(--ink-3); }
+.guestbook-delete-cancel:hover { color: var(--ink); }
+
+.guestbook-delete-status {
+  flex-basis: 100%;
+  text-align: right;
+  font-family: var(--kserif);
+  font-size: 11.5px;
+  color: var(--sunday);
+}
+
+/* --------------------------------------------------------------------------
+   5. 더보기 버튼
+   -------------------------------------------------------------------------- */
+.guestbook-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px 28px;
+  font-family: var(--kserif);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-indent: .1em;
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  transition: background .22s var(--ease), border-color .22s var(--ease), transform .22s var(--ease);
+}
+.guestbook-more-btn::after {
+  content: '';
+  width: 6px; height: 6px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .3s var(--ease);
+  opacity: .6;
+}
+.guestbook-more-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--accent-2);
+  transform: translateY(-1px);
+}
+.guestbook-more-btn:disabled { opacity: .55; }
+.guestbook-more-btn[hidden] { display: none; }
